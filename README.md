@@ -48,10 +48,10 @@ flowchart TD
     end
     B --> C
     I -.->|validates| M
-    style Extract fill:#e1f5fe
-    style Transform fill:#fff3e0
-    style Load fill:#e8f5e9
-    style Models fill:#f3e5f5
+    style Extract fill:#dbeafe,stroke:#3b82f6,stroke-width:2px
+    style Transform fill:#fef3c7,stroke:#f59e0b,stroke-width:2px
+    style Load fill:#d1fae5,stroke:#10b981,stroke-width:2px
+    style Models fill:#ede9fe,stroke:#8b5cf6,stroke-width:2px
 ```
 
 1. **Extract** (`src/extract.py`) -- raw fetch only. Pulls the S&P 500
