@@ -1,0 +1,15 @@
+source:
+  sp500_wiki_url: "https://en.wikipedia.org/wiki/List_of_S%26P_500_companies"
+  sp500_table_index: 0
+
+extraction:
+  max_companies: 500
+  n_years: 3
+  request_delay_seconds: 0.3
+  max_retries: 3
+
+paths:
+  raw_company_list: "data/raw/sp500_constituents.csv"
+  raw_statements: "data/raw/raw_statements.json"
+  processed_dataset: "data/processed/company_financials.csv"
+  processed_dataset_parquet: "data/processed/company_financials.parquet"
