@@ -1,13 +1,13 @@
 # S&P 500 Company Financials Pipeline
 
 An automated ETL pipeline that extracts, cleans, and structures 3 years of
-financial data for all 500 S&P 500 companies — built to handle the messy
+financial data for all 500 S&P 500 companies -- built to handle the messy
 realities of real-world financial data APIs: inconsistent field labels,
 empty placeholder fiscal periods, missing metadata, and companies with
 non-calendar fiscal years.
 
-**What this demonstrates:** end-to-end pipeline design (extract → transform
-→ load), typed data validation with pydantic, resilient API handling
+**What this demonstrates:** end-to-end pipeline design (extract -> transform
+-> load), typed data validation with pydantic, resilient API handling
 (retry logic, granular error handling, rate limiting), and transparent,
 documented data-quality decisions rather than silent data cleaning.
 
@@ -17,13 +17,44 @@ Public financial data is inconsistent by nature: different companies use
 different fiscal year-ends, different reporting field names, and Yahoo
 Finance's unofficial API occasionally returns empty "placeholder" periods
 for companies whose fiscal year just closed. This pipeline fetches raw
-data untouched, then applies explicit, logged rules to clean it — so every
+data untouched, then applies explicit, logged rules to clean it -- so every
 transformation is traceable and every judgment call (like flagging an
 extreme loss year rather than deleting it) is visible, not hidden.
 
 ## Pipeline stages
 
-1. **Extract** (`src/extract.py`) — raw fetch only. Pulls the S&P 500
+```mermaid
+flowchart TD
+    subgraph Extract["Extract (extract.py)"]
+        A[Wikipedia] -->|get_sp500_constituents| B[S&P 500 ticker list]
+        C[Yahoo Finance API] -->|fetch_raw_statements, retry+backoff| D[Company metadata]
+        C --> E[Raw income statement]
+        C --> F[Raw balance sheet]
+    end
+    subgraph Transform["Transform (transform.py)"]
+        D --> G[build_records_for_company]
+        E --> G
+        F --> G
+        G -->|_select_periods, skips empty periods| H[3 real fiscal years]
+        H --> I[CompanyFinancialRecord]
+        I --> J[apply_fallbacks: GICS Sector, Unknown country]
+    end
+    subgraph Load["Load (load.py)"]
+        J --> K[pandas DataFrame]
+        K --> L[company_financials.csv / .parquet]
+    end
+    subgraph Models["Models (models.py)"]
+        M[CompanyMeta / CompanyFinancialRecord<br/>Pydantic models]
+    end
+    B --> C
+    I -.->|validates| M
+    style Extract fill:#e1f5fe
+    style Transform fill:#fff3e0
+    style Load fill:#e8f5e9
+    style Models fill:#f3e5f5
+```
+
+1. **Extract** (`src/extract.py`) -- raw fetch only. Pulls the S&P 500
    constituent list from Wikipedia and per-company income statement,
    balance sheet, and metadata from Yahoo Finance (`yfinance`). Ticker
    symbols are normalized (`BRK.B` -> `BRK-B`) so they resolve correctly.
@@ -83,3 +114,11 @@ pytest tests/
 ```
 
 ## Project structure
+```
+config/       config.yaml -- all tunable settings (company count, retry limits, etc.)
+src/          models.py, logger.py, extract.py, transform.py, load.py, main.py
+tests/        unit tests for the transform logic
+data/raw/     raw, unmodified extracted data (JSON + CSV)
+data/processed/  final cleaned dataset (CSV + Parquet)
+docs/         data dictionary and known edge cases
+```
